@@ -142,6 +142,11 @@ footer{padding:20px;text-align:center;font-size:.85rem;color:var(--tinta-suave)}
     <p data-b="frase3">[Frase 3: con la bendición de Dios y de nuestras familias…]</p>
   </section>
 
+  <section id="personal" hidden>
+    <p class="frase" id="p-msg"></p>
+    <div class="foto" id="p-foto" hidden></div>
+  </section>
+
   <section id="fecha">
     <h2>Hay un día que <em>ya es nuestro</em></h2>
     <div class="cal"><h3>Febrero 2027</h3><div class="cal-grid" id="cal"></div><p style="margin-top:14px" data-b="horaTexto">Sábado, 7:00 de la noche</p></div>
@@ -172,7 +177,7 @@ footer{padding:20px;text-align:center;font-size:.85rem;color:var(--tinta-suave)}
     <p>Confirma tu asistencia para que podamos apartarte un lugar.</p>
     <form id="form-rsvp">
       <label>Tu nombre<input name="nombre" required autocomplete="name"></label>
-      <label>¿Vas a asistir?<select name="asiste"><option>Sí, ahí estaré</option><option>No podré ir</option></select></label>
+      <label>¿Vas a asistir?<select name="asiste"><option value="Asiste">Sí, ahí estaré</option><option value="No asiste">No podré ir</option></select></label>
       <label>Personas en total (contándote)<input name="personas" type="number" min="1" max="10" value="1"></label>
       <label>Mensaje para los novios (opcional)<textarea name="mensaje" rows="3"></textarea></label>
       <button class="btn" type="submit">Enviar confirmación</button>
@@ -222,10 +227,24 @@ document.getElementById('btn-mapa').href = CONFIG.mapsUrl;
   if(CONFIG.fotos[k]) document.getElementById(id).innerHTML='<img src="'+CONFIG.fotos[k]+'" alt="">';
 });
 
-/* ---- Invitado personalizado: ?inv=Familia%20Perez ---- */
-const inv = new URLSearchParams(location.search).get('inv');
-if(inv){ document.getElementById('nombre-inv').textContent = inv;
-  const n=document.querySelector('#form-rsvp [name=nombre]'); if(n) n.value=inv; }
+/* ---- Invitado personalizado: ?id=codigo (los datos vienen de la hoja) ---- */
+const inv = new URLSearchParams(location.search).get('id');
+if(inv && CONFIG.rsvpUrl){
+  fetch(CONFIG.rsvpUrl+'?id='+encodeURIComponent(inv)).then(r=>r.json()).then(g=>{
+    if(!g.ok) return;
+    document.getElementById('nombre-inv').textContent=g.nombre;
+    const f=document.getElementById('form-rsvp');
+    f.nombre.value=g.nombre;
+    if(g.cupos){ f.personas.max=g.cupos; f.personas.value=g.personas||g.cupos; }
+    if(g.estado==='Asiste'||g.estado==='No asiste')
+      document.getElementById('msg-rsvp').textContent='Ya tenemos tu respuesta ('+g.estado.toLowerCase()+'). Puedes cambiarla cuando quieras.';
+    if(g.mensaje||g.foto){
+      document.getElementById('personal').hidden=false;
+      document.getElementById('p-msg').textContent=g.mensaje||'';
+      if(g.foto){ const c=document.getElementById('p-foto'), im=new Image(); im.alt=''; im.src=g.foto; c.hidden=false; c.replaceChildren(im); }
+    }
+  }).catch(()=>{});
+}
 
 /* ---- Portada ---- */
 const audio=document.getElementById('audio'), btnMus=document.getElementById('musica');
@@ -261,7 +280,7 @@ document.getElementById('form-rsvp').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=document.getElementById('msg-rsvp');
   if(!CONFIG.rsvpUrl){ msg.textContent='Vista previa: el envío se activará cuando conectemos la hoja de cálculo.'; return; }
-  const datos=Object.fromEntries(new FormData(e.target)); datos.invitacion=inv||'';
+  const datos=Object.fromEntries(new FormData(e.target)); datos.id=inv||'';
   msg.textContent='Enviando…';
   try{
     await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify(datos)});
@@ -281,7 +300,7 @@ document.getElementById('btn-push').onclick=async function(){
   try{
     const reg=swReg||await navigator.serviceWorker.ready;
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CONFIG.vapidPublicKey)});
-    await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'push',suscripcion:sub,invitacion:inv||''})});
+    await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'push',suscripcion:sub,id:inv||''})});
     this.textContent='Recordatorios activados ✓';
   }catch(err){ this.textContent='No se pudieron activar'; }
 };
