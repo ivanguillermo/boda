@@ -1,4 +1,4 @@
-const CACHE = 'boda-v2';
+const CACHE = 'boda-v3';
 const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', e => {
