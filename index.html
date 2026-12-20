@@ -419,6 +419,9 @@ document.getElementById('btn-push').onclick=async function(){
   }catch(err){ this.textContent='No se pudieron activar'; }
 };
 
+/* ---- Preguntas del quiz: vienen de la pestaña "Preguntas quiz" (si no hay, se usan las de CONFIG) ---- */
+if(CONFIG.rsvpUrl) fetch(CONFIG.rsvpUrl+'?quiz=1').then(r=>r.json()).then(a=>{if(a&&a.length) CONFIG.quiz=a;}).catch(()=>{});
+
 /* ---- Puntos y ranking (juego y quiz) ---- */
 function ranking(tipo,el){
   if(!CONFIG.rsvpUrl) return;
@@ -487,10 +490,10 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
 
 /* ---- Quiz ---- */
 (function(){
-  const box=document.getElementById('quiz-box'),Q=CONFIG.quiz;let i=0,pt=0;
+  const box=document.getElementById('quiz-box');let Q=CONFIG.quiz,i=0,pt=0;
   let hecho=false;try{hecho=!!localStorage.getItem('quiz-hecho');}catch(e){}
   function inicio(){box.replaceChildren();const b=document.createElement('button');b.className='btn';b.textContent=hecho?'Ya participaste':'Empezar';b.disabled=hecho;
-    b.onclick=()=>{i=0;pt=0;mostrar();};box.appendChild(b);}
+    b.onclick=()=>{Q=CONFIG.quiz;i=0;pt=0;mostrar();};box.appendChild(b);}
   function mostrar(){
     if(i>=Q.length){try{localStorage.setItem('quiz-hecho','1');}catch(e){}
       box.replaceChildren();const p=document.createElement('p');p.textContent='Sacaste '+pt+' puntos de '+Q.length*10;box.appendChild(p);
