@@ -125,6 +125,13 @@ h2.vis::after{transform:scaleX(1)}
 .engranes .g2{fill:var(--primario-suave);transform:rotate(calc(var(--giro,0)*-1.5deg + 22.5deg))}
 .engranes .hueco{fill:var(--fondo)}
 #petalos{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#cv-juego{display:block;width:100%;max-width:480px;aspect-ratio:480/220;margin:18px auto;border-radius:16px;background:var(--papel);box-shadow:0 8px 26px rgba(85,107,47,.16);touch-action:manipulation}
+.peque{font-size:.9rem;color:var(--tinta-suave)}
+.caja{background:var(--papel);border-radius:16px;padding:20px;box-shadow:0 8px 26px rgba(85,107,47,.16);margin:16px 0}
+.caja input{margin:10px 0}
+.opc{display:block;width:100%;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--primario-suave);background:var(--fondo);font:inherit;color:var(--tinta);cursor:pointer;text-align:left}
+.opc.ok{background:var(--primario);color:#fff}.opc.mal{background:var(--acento);color:#fff}
+.rank ol{text-align:left;max-width:260px;margin:8px auto}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.rev{opacity:1!important;transform:none!important}}
 </style>
 </head>
@@ -199,6 +206,23 @@ h2.vis::after{transform:scaleX(1)}
     </form>
   </section>
 
+  <section id="juego">
+    <h2>Ayuda a <em>Ruben</em> a llegar a Paula</h2>
+    <p data-b="premioJuego">Y gánate algo para tu mesa el día de la boda.</p>
+    <canvas id="cv-juego" width="480" height="220"></canvas>
+    <p class="peque">Toca la pantalla o pulsa espacio para saltar. Recoge flores y esquiva los engranes.</p>
+    <button class="btn" id="btn-juego">Jugar</button>
+    <div class="caja" id="juego-fin" hidden></div>
+    <div class="rank" id="rank-juego"></div>
+  </section>
+
+  <section id="quiz">
+    <h2>¿Qué tanto sabes de <em>los novios?</em></h2>
+    <p data-b="premioQuiz">Los que más puntos saquen se llevan un premio.</p>
+    <div class="caja" id="quiz-box"></div>
+    <div class="rank" id="rank-quiz"></div>
+  </section>
+
   <section id="cierre">
     <p class="frase" data-b="frase4">Las mejores historias se celebran juntas</p>
     <div class="foto" id="foto-cierre">[ Foto final ]</div>
@@ -227,6 +251,16 @@ const CONFIG = {
   frase2: '[Frase 2: unas líneas de los novios a sus invitados]',
   frase3: '[Frase 3: con la bendición de Dios y de nuestras familias…]',
   frase4: 'Las mejores historias se celebran juntas',
+  premioJuego: 'Y gánate algo para tu mesa el día de la boda.',
+  premioQuiz: 'Los que más puntos saquen se llevan un premio.',
+  // Quiz: q = pregunta, o = opciones, ok = posición de la correcta (0 es la primera)
+  quiz: [
+    {q:'[Pregunta 1: ¿Dónde se conocieron?]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:0},
+    {q:'[Pregunta 2]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:1},
+    {q:'[Pregunta 3]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:2},
+    {q:'[Pregunta 4]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:0},
+    {q:'[Pregunta 5]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:1}
+  ],
   // Fotos: pon la ruta, ej. 'img/principal.jpg'. Vacío = se ve el placeholder.
   fotos: { principal: '', historia: '', cierre: '' },
   musica: '',        // ej. 'audio/cancion.mp3' (vacío = sin música)
@@ -246,7 +280,7 @@ const inv = new URLSearchParams(location.search).get('id');
 if(inv && CONFIG.rsvpUrl){
   fetch(CONFIG.rsvpUrl+'?id='+encodeURIComponent(inv)).then(r=>r.json()).then(g=>{
     if(!g.ok) return;
-    document.getElementById('nombre-inv').textContent=g.nombre;
+    document.getElementById('nombre-inv').textContent=g.nombre;window.nombreInv=g.nombre;
     const f=document.getElementById('form-rsvp');
     f.nombre.value=g.nombre;
     if(g.cupos){ f.personas.max=g.cupos; f.personas.value=g.personas||g.cupos; }
@@ -384,6 +418,89 @@ document.getElementById('btn-push').onclick=async function(){
     this.textContent='Recordatorios activados ✓';
   }catch(err){ this.textContent='No se pudieron activar'; }
 };
+
+/* ---- Puntos y ranking (juego y quiz) ---- */
+function ranking(tipo,el){
+  if(!CONFIG.rsvpUrl) return;
+  fetch(CONFIG.rsvpUrl+'?top='+tipo).then(r=>r.json()).then(a=>{
+    if(!a.length) return; const ol=document.createElement('ol'), t=document.createElement('b'); t.textContent='Los mejores';
+    a.forEach(x=>{const li=document.createElement('li');li.textContent=x.nombre+' · '+x.puntos;ol.appendChild(li);});
+    el.replaceChildren(t,ol);}).catch(()=>{});
+}
+function panelPuntos(caja,tipo,puntos,rk){
+  const inp=document.createElement('input'),b=document.createElement('button'),m=document.createElement('p');
+  inp.placeholder='Tu nombre';inp.value=window.nombreInv||'';b.className='btn';b.textContent='Guardar mis puntos';
+  b.onclick=async()=>{ if(!inp.value.trim()){m.textContent='Escribe tu nombre.';return;}
+    if(!CONFIG.rsvpUrl){m.textContent='Vista previa: se guardará cuando conectemos la hoja.';return;}
+    b.disabled=true;
+    try{await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo,id:inv||'',nombre:inp.value.trim(),puntos})});
+      m.textContent='¡Listo! Tus puntos quedaron guardados.';setTimeout(()=>ranking(tipo,rk),1500);}
+    catch(e){m.textContent='No se pudo guardar. Inténtalo de nuevo.';b.disabled=false;}};
+  caja.append(inp,b,m);
+}
+ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.getElementById('rank-quiz'));
+
+/* ---- Juego: Ruben corre hacia Paula ---- */
+(function(){
+  const cv=document.getElementById('cv-juego'),c=cv.getContext('2d'),btn=document.getElementById('btn-juego'),fin=document.getElementById('juego-fin');
+  const L=3200,SUELO=180,V=3.4,cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+  let est='idle',dist=0,y=SUELO,vy=0,vidas=3,flores=0,inv=0,obs=[],flo=[],ult=0;
+  function init(){obs=[];flo=[];
+    for(let x=420;x<L-300;x+=250+Math.random()*180){obs.push({x,r:13+Math.random()*5});flo.push({x:x-70+Math.random()*140,y:SUELO-40-Math.random()*55,t:0});}
+    dist=0;y=SUELO;vy=0;vidas=3;flores=0;inv=0;est='play';fin.hidden=true;btn.hidden=true;ult=performance.now();requestAnimationFrame(loop);}
+  function saltar(){if(est==='play'&&y>=SUELO)vy=-11;}
+  cv.addEventListener('pointerdown',saltar);
+  addEventListener('keydown',e=>{if(est==='play'&&(e.code==='Space'||e.code==='ArrowUp')){e.preventDefault();saltar();}});
+  btn.onclick=init;
+  function terminar(gano){est='fin';const pts=flores*10+(gano?50+vidas*20:0);
+    fin.hidden=false;fin.replaceChildren();const h=document.createElement('p');
+    h.textContent=(gano?'¡Llegaste con Paula! ':'Casi… ')+pts+' puntos';fin.appendChild(h);
+    panelPuntos(fin,'juego',pts,document.getElementById('rank-juego'));btn.hidden=false;btn.textContent='Jugar de nuevo';}
+  function persona(x,yy,ropa,pelo,vestido){c.fillStyle=ropa;
+    if(vestido){c.beginPath();c.moveTo(x-5,yy-22);c.lineTo(x+5,yy-22);c.lineTo(x+11,yy-2);c.lineTo(x-11,yy-2);c.fill();}
+    else{c.fillRect(x-7,yy-26,14,16);const p=Math.floor(dist/10)%2;c.fillRect(x-6+p*4,yy-10,5,10);c.fillRect(x+1-p*4,yy-10,5,10);}
+    c.fillStyle='#e8b894';c.beginPath();c.arc(x,yy-32,7,0,6.283);c.fill();c.fillStyle=pelo;c.beginPath();c.arc(x,yy-35,7,3.4,6.0);c.fill();
+    if(vestido){c.fillStyle=col('--acento-suave');c.beginPath();c.arc(x+9,yy-16,4,0,6.283);c.fill();}}
+  function engrane(x,r,rot){c.save();c.translate(x,SUELO-r);c.rotate(rot);c.fillStyle=col('--tinta');c.beginPath();
+    for(let i=0;i<16;i++){const a=i*Math.PI/8,q=i%2?r:r*1.25;c.lineTo(q*Math.cos(a),q*Math.sin(a));}c.fill();
+    c.fillStyle=col('--papel');c.beginPath();c.arc(0,0,r*.35,0,6.283);c.fill();c.restore();}
+  function dibuja(){c.clearRect(0,0,480,220);const g=c.createLinearGradient(0,0,0,220);g.addColorStop(0,col('--fondo'));g.addColorStop(1,col('--primario-suave'));
+    c.fillStyle=g;c.fillRect(0,0,480,220);c.fillStyle=col('--primario-suave');
+    for(let i=0;i<5;i++){c.beginPath();c.arc(((i*190-dist*.3)%950+950)%950-120,SUELO+20,90,3.14,6.283);c.fill();}
+    c.fillStyle=col('--acento');c.fillRect(0,SUELO,480,40);
+    obs.forEach(o=>{const sx=o.x-dist+50;if(sx>-40&&sx<520)engrane(sx,o.r,dist/25);});
+    flo.forEach(f=>{if(f.t)return;const sx=f.x-dist+50;if(sx<-10||sx>490)return;c.fillStyle=col('--acento-suave');
+      for(let i=0;i<5;i++){c.beginPath();c.arc(sx+5*Math.cos(i*1.2566),f.y+5*Math.sin(i*1.2566),3.5,0,6.283);c.fill();}
+      c.fillStyle=col('--acento');c.beginPath();c.arc(sx,f.y,2.5,0,6.283);c.fill();});
+    persona(L-dist+50,SUELO,col('--acento'),'#4a3326',true);
+    if(!(inv>0&&Math.floor(inv/6)%2))persona(50,y,col('--primario'),'#2f2a26',false);
+    c.fillStyle=col('--tinta');c.font='600 15px Jost,sans-serif';c.fillText('♥'.repeat(Math.max(vidas,0))+'   ✿ '+flores,12,24);
+    c.fillStyle='rgba(0,0,0,.12)';c.fillRect(12,34,456,5);c.fillStyle=col('--acento');c.fillRect(12,34,456*Math.min(dist/L,1),5);}
+  function loop(t){if(est!=='play'){dibuja();return;}const k=Math.min((t-ult)/16.7,2.5);ult=t;
+    dist+=V*k;vy+=.6*k;y+=vy*k;if(y>=SUELO){y=SUELO;vy=0;}if(inv>0)inv-=k;
+    obs.forEach(o=>{const sx=o.x-dist+50;if(inv<=0&&Math.abs(sx-50)<o.r+8&&y>SUELO-o.r*1.6){vidas--;inv=60;}});
+    flo.forEach(f=>{if(!f.t&&Math.abs(f.x-dist)<18&&Math.abs(f.y-(y-18))<26){f.t=1;flores++;}});
+    if(vidas<=0)terminar(false);else if(dist>=L)terminar(true);
+    dibuja();if(est==='play')requestAnimationFrame(loop);}
+  dibuja();
+})();
+
+/* ---- Quiz ---- */
+(function(){
+  const box=document.getElementById('quiz-box'),Q=CONFIG.quiz;let i=0,pt=0;
+  let hecho=false;try{hecho=!!localStorage.getItem('quiz-hecho');}catch(e){}
+  function inicio(){box.replaceChildren();const b=document.createElement('button');b.className='btn';b.textContent=hecho?'Ya participaste':'Empezar';b.disabled=hecho;
+    b.onclick=()=>{i=0;pt=0;mostrar();};box.appendChild(b);}
+  function mostrar(){
+    if(i>=Q.length){try{localStorage.setItem('quiz-hecho','1');}catch(e){}
+      box.replaceChildren();const p=document.createElement('p');p.textContent='Sacaste '+pt+' puntos de '+Q.length*10;box.appendChild(p);
+      panelPuntos(box,'quiz',pt,document.getElementById('rank-quiz'));return;}
+    const q=Q[i];box.replaceChildren();const h=document.createElement('p');h.className='frase';h.textContent=(i+1)+'/'+Q.length+' · '+q.q;box.appendChild(h);
+    const bs=q.o.map((t,j)=>{const b=document.createElement('button');b.className='opc';b.textContent=t;
+      b.onclick=()=>{if(box.dataset.r)return;box.dataset.r=1;if(j===q.ok){pt+=10;b.classList.add('ok');}else{b.classList.add('mal');bs[q.ok].classList.add('ok');}
+        setTimeout(()=>{delete box.dataset.r;i++;mostrar();},1100);};box.appendChild(b);return b;});}
+  inicio();
+})();
 </script>
 </body>
 </html>
