@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paula & Ruben · Nuestra boda</title>
+<meta name="theme-color" content="#a9bfe0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ====== COLORES: cambia solo estas variables para probar paletas ====== */
+:root{
+  --azul:#a9bfe0;        /* color 1 (pastel) */
+  --azul-oscuro:#5f7fb0; /* color 1, tono fuerte para textos y botones */
+  --naranja:#f6c9a0;     /* color 2 (pastel) */
+  --naranja-oscuro:#d98c52;
+  --fondo:#f6f8fc;       /* fondo general */
+  --papel:#fffdfa;       /* tarjetas / papel */
+  --tinta:#3b3f55;       /* texto */
+  --tinta-suave:#7a7f96;
+  --fuente-titulo:'Cormorant Garamond',Georgia,serif;
+  --fuente-texto:'Jost',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--tinta);font-family:var(--fuente-texto);font-weight:300;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);overflow-x:hidden}
+body.bloqueado{height:100vh;overflow:hidden}
+h1,h2,h3{font-family:var(--fuente-titulo);font-weight:400;line-height:1.1}
+section{max-width:520px;margin:0 auto;padding:72px 28px;text-align:center}
+h2{font-size:2.3rem;color:var(--azul-oscuro);margin-bottom:18px}
+h2 em{color:var(--naranja-oscuro)}
+p{max-width:44ch;margin:0 auto 14px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:13px 28px;background:var(--azul-oscuro);color:#fff;
+  font:400 1rem var(--fuente-texto);text-decoration:none;cursor:pointer}
+.btn.sec{background:transparent;color:var(--azul-oscuro);border:1px solid var(--azul-oscuro)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--naranja-oscuro);outline-offset:2px}
+
+/* ===== Portada: puertas que se abren ===== */
+#portada{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--papel);transition:visibility 0s 1.4s}
+#portada .puerta{position:absolute;top:0;bottom:0;width:50%;background:var(--azul);transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
+#portada .izq{left:0;background:linear-gradient(90deg,var(--azul),color-mix(in srgb,var(--azul) 80%,#fff))}
+#portada .der{right:0;background:linear-gradient(270deg,var(--azul),color-mix(in srgb,var(--azul) 80%,#fff))}
+#portada .rama{position:absolute;top:50%;width:70px;height:180px;translate:0 -50%;opacity:.85}
+#portada .izq .rama{right:18px}#portada .der .rama{left:18px}
+#sello{position:relative;z-index:2;width:112px;height:112px;border-radius:50%;border:0;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--naranja) 70%,#fff),var(--naranja-oscuro));
+  color:#fff;font:italic 500 2rem var(--fuente-titulo);box-shadow:0 6px 22px rgba(0,0,0,.22);animation:pulso 2.4s ease-in-out infinite}
+#portada .toca{position:absolute;z-index:2;bottom:12%;left:0;right:0;text-align:center;color:#fff;font-size:.95rem;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+#portada .nombre-inv{position:absolute;z-index:2;top:14%;left:0;right:0;text-align:center;color:#fff;font:italic 1.6rem var(--fuente-titulo);padding:0 20px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+#portada.abierta{visibility:hidden}
+#portada.abierta .izq{transform:translateX(-101%)}
+#portada.abierta .der{transform:translateX(101%)}
+#portada.abierta #sello,#portada.abierta .toca,#portada.abierta .nombre-inv{opacity:0;transition:opacity .4s}
+@keyframes pulso{50%{transform:scale(1.07)}}
+
+/* ===== Inicio ===== */
+#inicio{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:40px}
+.marco{width:min(78vw,300px);aspect-ratio:3/4;border-radius:999px 999px 14px 14px;border:6px solid var(--papel);
+  outline:1px solid var(--azul);background:linear-gradient(160deg,var(--azul),var(--naranja));overflow:hidden;
+  box-shadow:0 14px 36px rgba(95,127,176,.28);display:grid;place-items:center;color:#fff;font-size:.95rem}
+.marco img,.foto img{width:100%;height:100%;object-fit:cover;display:block}
+#inicio .subt{margin-top:26px;color:var(--tinta-suave);font-size:1.05rem}
+#inicio h1{font-size:clamp(2.6rem,12vw,3.8rem);color:var(--azul-oscuro);margin:6px 0}
+#inicio h1 span{font-style:italic;color:var(--naranja-oscuro);font-size:.7em;display:block}
+.fecha-chica{font-size:1.05rem;letter-spacing:.04em}
+
+/* ===== Historia ===== */
+.frase{font-family:var(--fuente-titulo);font-style:italic;font-size:1.4rem;color:var(--tinta)}
+.foto{width:100%;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(135deg,var(--naranja),var(--azul));
+  margin:24px 0;overflow:hidden;display:grid;place-items:center;color:#fff}
+
+/* ===== Calendario y cuenta regresiva ===== */
+.cal{background:var(--papel);border-radius:16px;padding:22px 16px;box-shadow:0 8px 26px rgba(95,127,176,.16);margin:22px 0}
+.cal h3{font-size:1.7rem;color:var(--azul-oscuro);margin-bottom:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:.95rem}
+.cal-grid b{font-weight:400;color:var(--tinta-suave);font-size:.8rem}
+.cal-grid span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.cal-grid .dia{background:var(--naranja-oscuro);color:#fff;font-weight:500}
+.cuenta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.cuenta div{background:var(--papel);border-radius:14px;padding:14px 4px;box-shadow:0 6px 18px rgba(95,127,176,.14)}
+.cuenta strong{display:block;font:500 1.9rem var(--fuente-titulo);color:var(--azul-oscuro)}
+.cuenta small{color:var(--tinta-suave)}
+
+/* ===== Lugar / vestimenta ===== */
+.lugar-card{background:var(--papel);border-radius:16px;padding:28px 20px;box-shadow:0 8px 26px rgba(95,127,176,.16)}
+.lugar-card h3{font-size:1.8rem;color:var(--naranja-oscuro)}
+.vest{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.vest div{background:var(--papel);border-radius:14px;padding:22px 10px;box-shadow:0 6px 18px rgba(95,127,176,.14)}
+.vest .ilus{height:120px;border-radius:10px;background:linear-gradient(180deg,var(--azul),transparent);margin-bottom:10px;display:grid;place-items:center;font-size:.8rem;color:var(--azul-oscuro)}
+.vest div:last-child .ilus{background:linear-gradient(180deg,var(--naranja),transparent);color:var(--naranja-oscuro)}
+
+/* ===== RSVP ===== */
+form{display:grid;gap:14px;text-align:left;margin-top:20px}
+label{font-size:.95rem;color:var(--tinta-suave)}
+input,select,textarea{width:100%;margin-top:4px;padding:12px 14px;border:1px solid var(--azul);border-radius:12px;background:var(--papel);
+  font:300 1rem var(--fuente-texto);color:var(--tinta)}
+#msg-rsvp{text-align:center;min-height:1.5em;color:var(--azul-oscuro)}
+
+/* ===== Cierre ===== */
+#cierre{background:linear-gradient(180deg,var(--fondo),color-mix(in srgb,var(--azul) 40%,var(--fondo)));max-width:none}
+#cierre .foto{max-width:420px;margin:24px auto}
+#cierre h2{font-size:2.6rem}
+footer{padding:20px;text-align:center;font-size:.85rem;color:var(--tinta-suave)}
+
+/* ===== Botones flotantes ===== */
+#musica{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:46px;height:46px;border-radius:50%;
+  border:0;background:var(--papel);box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:1.2rem;cursor:pointer;display:none}
+#aviso{position:fixed;left:16px;right:76px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;display:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="bloqueado">
+
+<!-- Portada con puertas -->
+<div id="portada">
+  <div class="nombre-inv" id="nombre-inv"></div>
+  <div class="puerta izq"><svg class="rama" viewBox="0 0 70 180" fill="none" stroke="#fff" stroke-width="2"><path d="M35 175C35 120 30 60 35 5"/><path d="M35 140c-18-4-24-18-24-28 16 2 24 12 24 28zM35 105c18-4 24-18 24-28-16 2-24 12-24 28zM35 70c-18-4-24-18-24-28 16 2 24 12 24 28z"/></svg></div>
+  <div class="puerta der"><svg class="rama" viewBox="0 0 70 180" fill="none" stroke="#fff" stroke-width="2"><path d="M35 175C35 120 40 60 35 5"/><path d="M35 140c18-4 24-18 24-28-16 2-24 12-24 28zM35 105c-18-4-24-18-24-28 16 2 24 12 24 28zM35 70c18-4 24-18 24-28-16 2-24 12-24 28z"/></svg></div>
+  <button id="sello" aria-label="Abrir invitación">P&amp;R</button>
+  <div class="toca">Toca el sello para abrir</div>
+</div>
+
+<main>
+  <section id="inicio">
+    <div class="marco" id="foto-principal">[ Foto principal ]</div>
+    <p class="subt">Nos casamos</p>
+    <h1 data-b="titulo">Paula <span>y</span> Ruben</h1>
+    <p class="fecha-chica" data-b="fechaCorta">6 de febrero de 2027</p>
+  </section>
+
+  <section id="historia">
+    <h2>Y ahora, <em>para siempre</em></h2>
+    <p class="frase" data-b="frase1">[Frase 1: cómo empezó su historia]</p>
+    <div class="foto" id="foto-historia">[ Foto 2 ]</div>
+    <p data-b="frase2">[Frase 2: unas líneas de los novios a sus invitados]</p>
+    <p data-b="frase3">[Frase 3: con la bendición de Dios y de nuestras familias…]</p>
+  </section>
+
+  <section id="fecha">
+    <h2>Hay un día que <em>ya es nuestro</em></h2>
+    <div class="cal"><h3>Febrero 2027</h3><div class="cal-grid" id="cal"></div><p style="margin-top:14px" data-b="horaTexto">Sábado, 7:00 de la noche</p></div>
+    <p>Cada vez falta menos</p>
+    <div class="cuenta" id="cuenta"><div><strong>--</strong><small>días</small></div><div><strong>--</strong><small>horas</small></div><div><strong>--</strong><small>min</small></div><div><strong>--</strong><small>seg</small></div></div>
+  </section>
+
+  <section id="lugar">
+    <h2>Dónde <em>nos vemos</em></h2>
+    <div class="lugar-card">
+      <h3 data-b="lugarNombre">Iglesia Espíritu Santo</h3>
+      <p data-b="lugarDetalle">Ceremonia a las 7:00 p.m.</p>
+      <a class="btn" id="btn-mapa" target="_blank" rel="noopener">Cómo llegar</a>
+    </div>
+  </section>
+
+  <section id="vestimenta">
+    <h2>Código de <em>vestimenta</em></h2>
+    <p><b style="font-weight:500">Formal.</b> <span data-b="vestNota">Te sugerimos tonos suaves; evita el blanco.</span></p>
+    <div class="vest">
+      <div><div class="ilus">[ ilustración traje ]</div>Él</div>
+      <div><div class="ilus">[ ilustración vestido ]</div>Ella</div>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <h2>¿Nos <em>acompañas?</em></h2>
+    <p>Confirma tu asistencia para que podamos apartarte un lugar.</p>
+    <form id="form-rsvp">
+      <label>Tu nombre<input name="nombre" required autocomplete="name"></label>
+      <label>¿Vas a asistir?<select name="asiste"><option>Sí, ahí estaré</option><option>No podré ir</option></select></label>
+      <label>Personas en total (contándote)<input name="personas" type="number" min="1" max="10" value="1"></label>
+      <label>Mensaje para los novios (opcional)<textarea name="mensaje" rows="3"></textarea></label>
+      <button class="btn" type="submit">Enviar confirmación</button>
+      <p id="msg-rsvp" role="status"></p>
+    </form>
+  </section>
+
+  <section id="cierre">
+    <p class="frase" data-b="frase4">Las mejores historias se celebran juntas</p>
+    <div class="foto" id="foto-cierre">[ Foto final ]</div>
+    <h2>Te esperamos</h2>
+    <button class="btn sec" id="btn-push">Recibir recordatorios</button>
+  </section>
+</main>
+<footer>Hecho con cariño para Paula y Ruben</footer>
+
+<button id="musica" aria-label="Activar o silenciar la música">🔊</button>
+<audio id="audio" loop></audio>
+
+<script>
+/* ====== DATOS: edita aquí textos, fotos y enlaces ====== */
+const CONFIG = {
+  titulo: 'Paula <span>y</span> Ruben',
+  fechaCorta: 'Sábado 6 de febrero de 2027',
+  horaTexto: 'Sábado, 7:00 de la noche',
+  lugarNombre: 'Iglesia Espíritu Santo',
+  lugarDetalle: 'Ceremonia a las 7:00 p.m.',
+  mapsUrl: 'https://maps.app.goo.gl/PP3opaZPNJJxfbcn7',
+  fechaISO: '2027-02-06T19:00:00-04:00', // hora de Venezuela (UTC-4)
+  anio: 2027, mes: 2, dia: 6,            // para el calendario
+  vestNota: 'Te sugerimos tonos suaves; evita el blanco.',
+  frase1: '[Frase 1: cómo empezó su historia]',
+  frase2: '[Frase 2: unas líneas de los novios a sus invitados]',
+  frase3: '[Frase 3: con la bendición de Dios y de nuestras familias…]',
+  frase4: 'Las mejores historias se celebran juntas',
+  // Fotos: pon la ruta, ej. 'img/principal.jpg'. Vacío = se ve el placeholder.
+  fotos: { principal: '', historia: '', cierre: '' },
+  musica: '',        // ej. 'audio/cancion.mp3' (vacío = sin música)
+  rsvpUrl: '',       // URL del Apps Script que guarda en Google Sheet
+  vapidPublicKey: '' // clave pública para notificaciones push
+};
+
+/* ---- Texto y fotos desde CONFIG ---- */
+document.querySelectorAll('[data-b]').forEach(e=>{const v=CONFIG[e.dataset.b]; if(v) e.innerHTML=v;});
+document.getElementById('btn-mapa').href = CONFIG.mapsUrl;
+[['principal','foto-principal'],['historia','foto-historia'],['cierre','foto-cierre']].forEach(([k,id])=>{
+  if(CONFIG.fotos[k]) document.getElementById(id).innerHTML='<img src="'+CONFIG.fotos[k]+'" alt="">';
+});
+
+/* ---- Invitado personalizado: ?inv=Familia%20Perez ---- */
+const inv = new URLSearchParams(location.search).get('inv');
+if(inv){ document.getElementById('nombre-inv').textContent = inv;
+  const n=document.querySelector('#form-rsvp [name=nombre]'); if(n) n.value=inv; }
+
+/* ---- Portada ---- */
+const audio=document.getElementById('audio'), btnMus=document.getElementById('musica');
+document.getElementById('sello').onclick=()=>{
+  document.getElementById('portada').classList.add('abierta');
+  document.body.classList.remove('bloqueado');
+  if(CONFIG.musica){ audio.src=CONFIG.musica; audio.play().catch(()=>{}); btnMus.style.display='block'; }
+};
+btnMus.onclick=()=>{ if(audio.paused){audio.play();btnMus.textContent='🔊'}else{audio.pause();btnMus.textContent='🔇'} };
+
+/* ---- Calendario ---- */
+(function(){
+  const g=document.getElementById('cal'), {anio,mes,dia}=CONFIG;
+  'L M M J V S D'.split(' ').forEach(d=>g.insertAdjacentHTML('beforeend','<b>'+d+'</b>'));
+  const primero=(new Date(anio,mes-1,1).getDay()+6)%7, total=new Date(anio,mes,0).getDate();
+  for(let i=0;i<primero;i++) g.insertAdjacentHTML('beforeend','<span></span>');
+  for(let d=1;d<=total;d++) g.insertAdjacentHTML('beforeend','<span'+(d===dia?' class="dia"':'')+'>'+d+'</span>');
+})();
+
+/* ---- Cuenta regresiva ---- */
+(function(){
+  const cajas=document.querySelectorAll('#cuenta strong'), meta=new Date(CONFIG.fechaISO).getTime();
+  function tick(){
+    let s=Math.max(0,Math.floor((meta-Date.now())/1000));
+    const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+    cajas.forEach((c,i)=>c.textContent=String(v[i]).padStart(2,'0'));
+  }
+  tick(); setInterval(tick,1000);
+})();
+
+/* ---- RSVP ---- */
+document.getElementById('form-rsvp').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=document.getElementById('msg-rsvp');
+  if(!CONFIG.rsvpUrl){ msg.textContent='Vista previa: el envío se activará cuando conectemos la hoja de cálculo.'; return; }
+  const datos=Object.fromEntries(new FormData(e.target)); datos.invitacion=inv||'';
+  msg.textContent='Enviando…';
+  try{
+    await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify(datos)});
+    msg.textContent='¡Gracias! Recibimos tu respuesta.'; e.target.reset();
+  }catch(err){ msg.textContent='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'; }
+});
+
+/* ---- PWA + notificaciones push ---- */
+let swReg=null;
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{}); }
+function b64(s){const p='='.repeat((4-s.length%4)%4),r=(s+p).replace(/-/g,'+').replace(/_/g,'/'),x=atob(r);return Uint8Array.from([...x].map(c=>c.charCodeAt(0)));}
+document.getElementById('btn-push').onclick=async function(){
+  if(!('Notification' in window)||!('PushManager' in window)){ this.textContent='Tu navegador no admite recordatorios'; return; }
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){ this.textContent='Recordatorios desactivados'; return; }
+  if(!CONFIG.vapidPublicKey||!CONFIG.rsvpUrl){ this.textContent='Listo (se activarán más adelante)'; return; }
+  try{
+    const reg=swReg||await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(CONFIG.vapidPublicKey)});
+    await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify({tipo:'push',suscripcion:sub,invitacion:inv||''})});
+    this.textContent='Recordatorios activados ✓';
+  }catch(err){ this.textContent='No se pudieron activar'; }
+};
+</script>
+</body>
+</html>
