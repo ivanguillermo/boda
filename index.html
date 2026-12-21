@@ -159,7 +159,7 @@ h2.vis::after{transform:scaleX(1)}
     <h2>Y ahora, <em>para siempre</em></h2>
     <p class="frase" data-b="frase1">[Frase 1: cómo empezó su historia]</p>
     <div class="foto" id="foto-historia">[ Foto 2 ]</div>
-    <p data-b="frase2">Que nada separe lo que Dios y la UNEXPO unio</p>
+    <p data-b="frase2">[Frase 2: unas líneas de los novios a sus invitados]</p>
     <p data-b="frase3">[Frase 3: con la bendición de Dios y de nuestras familias…]</p>
   </section>
 
@@ -247,7 +247,7 @@ const CONFIG = {
   fechaISO: '2027-02-06T19:00:00-04:00', // hora de Venezuela (UTC-4)
   anio: 2027, mes: 2, dia: 6,            // para el calendario
   vestNota: 'Te sugerimos tonos suaves; evita el blanco.',
-  frase1: '[Frase 1: cómo empezó su historia]',
+  frase1: '[Frase 1: Que lo que Dios y la UNEXPO hayan unido, no lo separe nadie]',
   frase2: '[Frase 2: unas líneas de los novios a sus invitados]',
   frase3: '[Frase 3: con la bendición de Dios y de nuestras familias…]',
   frase4: 'Las mejores historias se celebran juntas',
@@ -262,9 +262,9 @@ const CONFIG = {
     {q:'[Pregunta 5]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:1}
   ],
   // Fotos: pon la ruta, ej. 'img/principal.jpg'. Vacío = se ve el placeholder.
-  fotos: { principal: '', historia: '', cierre: '' },
+  fotos: { principal: 'portada.png', historia: '', cierre: 'aceptada.png' },
   musica: '',        // ej. 'audio/cancion.mp3' (vacío = sin música)
-  rsvpUrl: '',       // URL del Apps Script que guarda en Google Sheet
+  rsvpUrl: 'https://script.google.com/macros/s/AKfycbwYmpPTxJuiK00chVl9m_tDQKJh_Klf7FAO88DqrWutVQ_feKMdpIjbRGzqU8L_L6du/exec',       // URL del Apps Script que guarda en Google Sheet
   vapidPublicKey: '' // clave pública para notificaciones push
 };
 
