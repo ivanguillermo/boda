@@ -132,6 +132,11 @@ h2.vis::after{transform:scaleX(1)}
 .opc{display:block;width:100%;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--primario-suave);background:var(--fondo);font:inherit;color:var(--tinta);cursor:pointer;text-align:left}
 .opc.ok{background:var(--primario);color:#fff}.opc.mal{background:var(--acento);color:#fff}
 .rank ol{text-align:left;max-width:260px;margin:8px auto}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:20px;padding:22px 18px;width:min(92vw,520px);max-height:92vh;overflow:auto;background:var(--fondo);color:var(--tinta);text-align:center}
+dialog::backdrop{background:rgba(40,35,25,.62)}
+.cerrar{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.4rem;cursor:pointer;color:var(--tinta)}
+#rsvp-img img{max-width:260px;width:100%;margin:12px auto;display:block}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.rev{opacity:1!important;transform:none!important}}
 </style>
 </head>
@@ -151,7 +156,7 @@ h2.vis::after{transform:scaleX(1)}
   <section id="inicio">
     <div class="marco" id="foto-principal">[ Foto principal ]</div>
     <p class="subt">Nos casamos</p>
-    <h1 data-b="titulo">Paulax Gabriela<span>y</span> Rubenx Ernesto</h1>
+    <h1 data-b="titulo">Paula <span>y</span> Ruben</h1>
     <p class="fecha-chica" data-b="fechaCorta">6 de febrero de 2027</p>
   </section>
 
@@ -160,7 +165,7 @@ h2.vis::after{transform:scaleX(1)}
     <p class="frase" data-b="frase1">[Frase 1: cómo empezó su historia]</p>
     <div class="foto" id="foto-historia">[ Foto 2 ]</div>
     <p data-b="frase2">[Frase 2: unas líneas de los novios a sus invitados]</p>
-    <p data-b="frase3">[Frase 3: Que lo que Dios y la UNEXPO unan, no pueda nada separarlos]</p>
+    <p data-b="frase3">[Frase 3: con la bendición de Dios y de nuestras familias…]</p>
   </section>
 
   <section id="personal" hidden>
@@ -178,6 +183,7 @@ h2.vis::after{transform:scaleX(1)}
   <section id="lugar">
     <h2>Dónde <em>nos vemos</em></h2>
     <div class="lugar-card">
+      <div class="foto" id="foto-iglesia">[ Foto de la iglesia ]</div>
       <h3 data-b="lugarNombre">Iglesia Espíritu Santo</h3>
       <p data-b="lugarDetalle">Ceremonia a las 7:00 p.m.</p>
       <a class="btn" id="btn-mapa" target="_blank" rel="noopener">Cómo llegar</a>
@@ -203,23 +209,21 @@ h2.vis::after{transform:scaleX(1)}
       <label>Mensaje para los novios (opcional)<textarea name="mensaje" rows="3"></textarea></label>
       <button class="btn" type="submit">Enviar confirmación</button>
       <p id="msg-rsvp" role="status"></p>
+      <div id="rsvp-img"></div>
     </form>
   </section>
 
   <section id="juego">
     <h2>Ayuda a <em>Ruben</em> a llegar a Paula</h2>
     <p data-b="premioJuego">Y gánate algo para tu mesa el día de la boda.</p>
-    <canvas id="cv-juego" width="480" height="220"></canvas>
-    <p class="peque">Toca la pantalla o pulsa espacio para saltar. Recoge flores y esquiva los engranes. A mitad de camino te espera una sorpresa.</p>
-    <button class="btn" id="btn-juego">Jugar</button>
-    <div class="caja" id="juego-fin" hidden></div>
+    <button class="btn" id="abrir-juego">Jugar</button>
     <div class="rank" id="rank-juego"></div>
   </section>
 
   <section id="quiz">
     <h2>¿Qué tanto sabes de <em>los novios?</em></h2>
     <p data-b="premioQuiz">Los que más puntos saquen se llevan un premio.</p>
-    <div class="caja" id="quiz-box"></div>
+    <button class="btn" id="abrir-quiz">Participar</button>
     <div class="rank" id="rank-quiz"></div>
   </section>
 
@@ -230,6 +234,18 @@ h2.vis::after{transform:scaleX(1)}
     <button class="btn sec" id="btn-push">Recibir recordatorios</button>
   </section>
 </main>
+
+<dialog id="dlg-juego">
+  <button class="cerrar" aria-label="Cerrar">✕</button>
+  <canvas id="cv-juego" width="480" height="220"></canvas>
+  <p class="peque">Toca la pantalla o pulsa espacio para saltar. Recoge flores, esquiva los engranes y ojo con el Toddy: vale el triple. A mitad de camino te espera una sorpresa.</p>
+  <button class="btn" id="btn-juego">Jugar</button>
+  <div class="caja" id="juego-fin" hidden></div>
+</dialog>
+<dialog id="dlg-quiz">
+  <button class="cerrar" aria-label="Cerrar">✕</button>
+  <div class="caja" id="quiz-box"></div>
+</dialog>
 <footer>Hecho con cariño para Paula y Ruben</footer>
 
 <button id="musica" aria-label="Activar o silenciar la música">🔊</button>
@@ -261,11 +277,12 @@ const CONFIG = {
     {q:'[Pregunta 4]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:0},
     {q:'[Pregunta 5]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:1}
   ],
+  rsvpImg: { si:'img/asiste.png', no:'img/no_asiste.png' }, // imagen al confirmar
   // Juego: imágenes de las cabezas (PNG cuadrado, mejor con fondo transparente). Respeta mayúsculas y minúsculas.
-  juego: { ruben:'ruben.png', paula:'paula.png', cameo:'bonjovi.png', recorteCircular:true,
-           cameoTexto:["You're half way there.","Keep the Faith!"] },
+  juego: { ruben:'img/ruben.png', paula:'img/paula.png', cameo:'img/bonjovi.png', toddy:'img/toddy.png', recorteCircular:true,
+           cameoTexto:["You're half way there.","Keep the faith!"] },
   
-  fotos: { principal: 'portada.png', historia: 'historia.png', cierre: 'conlamambera.png' },
+  fotos: { principal: 'portada.png', historia: 'historia.png', cierre: 'conlamambera.png', iglesia: 'iglesia.png' },
   musica: '',        // ej. 'audio/cancion.mp3' (vacío = sin música)
   rsvpUrl: 'https://script.google.com/macros/s/AKfycbwYmpPTxJuiK00chVl9m_tDQKJh_Klf7FAO88DqrWutVQ_feKMdpIjbRGzqU8L_L6du/exec',       // URL del Apps Script que guarda en Google Sheet
   vapidPublicKey: '' // clave pública para notificaciones push
@@ -274,8 +291,8 @@ const CONFIG = {
 /* ---- Texto y fotos desde CONFIG ---- */
 document.querySelectorAll('[data-b]').forEach(e=>{const v=CONFIG[e.dataset.b]; if(v) e.innerHTML=v;});
 document.getElementById('btn-mapa').href = CONFIG.mapsUrl;
-[['principal','foto-principal'],['historia','foto-historia'],['cierre','foto-cierre']].forEach(([k,id])=>{
-  if(CONFIG.fotos[k]) document.getElementById(id).innerHTML='<img src="'+CONFIG.fotos[k]+'" alt="">';
+[['principal','foto-principal'],['historia','foto-historia'],['cierre','foto-cierre'],['iglesia','foto-iglesia']].forEach(([k,id])=>{
+  if(!CONFIG.fotos[k]) return; const im=new Image(); im.alt=''; im.onload=()=>document.getElementById(id).replaceChildren(im); im.src=CONFIG.fotos[k];
 });
 
 /* ---- Invitado personalizado: ?id=codigo (los datos vienen de la hoja) ---- */
@@ -393,15 +410,17 @@ btnMus.onclick=()=>musica(!sonando);
 })();
 
 /* ---- RSVP ---- */
+function mostrarImg(si){const d=document.getElementById('rsvp-img'),im=new Image();im.alt=si?'Asistirás':'No asistirás';
+  im.onload=()=>d.replaceChildren(im);im.src=si?CONFIG.rsvpImg.si:CONFIG.rsvpImg.no;}
 document.getElementById('form-rsvp').addEventListener('submit',async e=>{
   e.preventDefault();
   const msg=document.getElementById('msg-rsvp');
-  if(!CONFIG.rsvpUrl){ msg.textContent='Vista previa: el envío se activará cuando conectemos la hoja de cálculo.'; return; }
+  if(!CONFIG.rsvpUrl){ msg.textContent='Vista previa: el envío se activará cuando conectemos la hoja de cálculo.'; mostrarImg(e.target.asiste.value==='Asiste'); return; }
   const datos=Object.fromEntries(new FormData(e.target)); datos.id=inv||'';
   msg.textContent='Enviando…';
   try{
     await fetch(CONFIG.rsvpUrl,{method:'POST',mode:'no-cors',body:JSON.stringify(datos)});
-    msg.textContent='¡Gracias! Recibimos tu respuesta.'; e.target.reset();
+    msg.textContent='¡Gracias! Recibimos tu respuesta.'; mostrarImg(datos.asiste==='Asiste'); e.target.reset();
   }catch(err){ msg.textContent='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'; }
 });
 
@@ -450,17 +469,20 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
 (function(){
   const cv=document.getElementById('cv-juego'),c=cv.getContext('2d'),btn=document.getElementById('btn-juego'),fin=document.getElementById('juego-fin');
   const L=6400,SUELO=180,V=3.4,J=CONFIG.juego||{},cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
-  let est='idle',dist=0,y=SUELO,vy=0,vidas=3,flores=0,inv=0,obs=[],flo=[],ult=0,cam=0,camT=0,camV=0;
+  let est='idle',dist=0,y=SUELO,vy=0,vidas=3,flores=0,inv=0,obs=[],flo=[],ult=0,cam=0,camT=0,camV=0,ghT=0;
   const img={};
-  ['ruben','paula','cameo'].forEach(k=>{if(J[k]){const im=new Image();im.onload=()=>{img[k]=im;if(est!=='play'&&est!=='cameo')dibuja();};im.src=J[k];}});
+  ['ruben','paula','cameo','toddy'].forEach(k=>{if(J[k]){const im=new Image();im.onload=()=>{img[k]=im;if(est!=='play'&&est!=='cameo')dibuja();};im.src=J[k];}});
   function init(){obs=[];flo=[];
-    for(let x=420;x<L-300;x+=250+Math.random()*180){if(Math.abs(x-L/2)<220)continue;
+    for(let x=420;x<L-300;x+=250+Math.random()*180){if(Math.abs(x-L/2)<220||Math.abs(x-L*.75)<260)continue;
       obs.push({x,r:13+Math.random()*5});flo.push({x:x-70+Math.random()*140,y:SUELO-40-Math.random()*55,t:0});}
-    dist=0;y=SUELO;vy=0;vidas=3;flores=0;inv=0;cam=0;camT=0;camV=0;est='play';fin.hidden=true;btn.hidden=true;ult=performance.now();requestAnimationFrame(loop);}
+    const XT=L*.75;obs.push({x:XT-25,r:13},{x:XT+25,r:13});flo.push({x:XT,y:SUELO-68,t:0,g:1}); // Toddy entre dos engranes muy juntos
+    dist=0;y=SUELO;vy=0;vidas=3;flores=0;inv=0;cam=0;camT=0;camV=0;ghT=0;est='play';fin.hidden=true;btn.hidden=true;ult=performance.now();requestAnimationFrame(loop);}
   function saltar(){if(est==='play'&&y>=SUELO)vy=-10.5;}
   cv.addEventListener('pointerdown',saltar);
   addEventListener('keydown',e=>{if(est==='play'&&(e.code==='Space'||e.code==='ArrowUp')){e.preventDefault();saltar();}});
   btn.onclick=init;
+  const dlg=document.getElementById('dlg-juego');document.getElementById('abrir-juego').onclick=()=>{dlg.showModal();dibuja();};
+  dlg.addEventListener('close',()=>{est='idle';fin.hidden=true;btn.hidden=false;btn.textContent='Jugar';dibuja();});
   function terminar(gano){est='fin';const pts=flores*10+(gano?50+vidas*20:0);
     fin.hidden=false;fin.replaceChildren();const h=document.createElement('p');
     h.textContent=(gano?'¡Llegaste con Paula! ':'Casi… ')+pts+' puntos';fin.appendChild(h);
@@ -468,10 +490,12 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
   function cabeza(k,x,yc,s,pelo){
     if(img[k]){c.save();if(J.recorteCircular!==false){c.beginPath();c.arc(x,yc,s/2,0,6.283);c.clip();}c.drawImage(img[k],x-s/2,yc-s/2,s,s);c.restore();}
     else{c.fillStyle='#e8b894';c.beginPath();c.arc(x,yc,s*.32,0,6.283);c.fill();c.fillStyle=pelo;c.beginPath();c.arc(x,yc-2,s*.32,3.4,6.0);c.fill();}}
-  function persona(k,x,yy,ropa,pelo,vestido){c.fillStyle=ropa;
-    if(vestido){c.beginPath();c.moveTo(x-6,yy-30);c.lineTo(x+6,yy-30);c.lineTo(x+13,yy-2);c.lineTo(x-13,yy-2);c.fill();
-      c.fillStyle=col('--acento-suave');c.beginPath();c.arc(x+12,yy-18,4,0,6.283);c.fill();}
-    else{c.fillRect(x-8,yy-30,16,20);const p=Math.floor(dist/10)%2;c.fillRect(x-7+p*4,yy-10,6,10);c.fillRect(x+1-p*4,yy-10,6,10);}
+  function persona(k,x,yy,ropa,pelo,vestido){
+    if(k==='paula'){c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(x,yy-36,17,28,0,0,6.283);c.fill();
+      c.fillStyle='#fffdf8';c.strokeStyle=col('--primario-suave');c.lineWidth=1.5;c.beginPath();c.moveTo(x-6,yy-30);c.lineTo(x+6,yy-30);c.lineTo(x+15,yy-2);c.lineTo(x-15,yy-2);c.closePath();c.fill();c.stroke();
+      c.fillStyle=col('--acento-suave');c.beginPath();c.arc(x+13,yy-18,4,0,6.283);c.fill();}
+    else{c.fillStyle=k==='ruben'?'#2c3140':ropa;c.fillRect(x-8,yy-30,16,20);const p=Math.floor(dist/10)%2;c.fillRect(x-7+p*4,yy-10,6,10);c.fillRect(x+1-p*4,yy-10,6,10);
+      if(k==='ruben'){c.fillStyle='#fff';c.beginPath();c.moveTo(x-4,yy-30);c.lineTo(x+4,yy-30);c.lineTo(x,yy-16);c.fill();c.fillStyle=col('--acento');c.fillRect(x-4,yy-31,8,4);}}
     cabeza(k,x,yy-46,38,pelo);}
   function burbuja(x,yb,l1,l2){c.font='600 13px Jost,sans-serif';const w=Math.max(c.measureText(l1).width,c.measureText(l2).width)+20;
     c.fillStyle='#fff';c.strokeStyle=col('--primario');c.lineWidth=2;c.beginPath();(c.roundRect||c.rect).call(c,x-w+30,yb-44,w,40,10);c.fill();c.stroke();
@@ -485,7 +509,9 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
     for(let i=0;i<5;i++){c.beginPath();c.arc(((i*190-dist*.3)%950+950)%950-120,SUELO+20,90,3.14,6.283);c.fill();}
     c.fillStyle=col('--acento');c.fillRect(0,SUELO,480,40);
     obs.forEach(o=>{const sx=o.x-dist+50;if(sx>-40&&sx<520)engrane(sx,o.r,dist/25);});
-    flo.forEach(f=>{if(f.t)return;const sx=f.x-dist+50;if(sx<-10||sx>490)return;c.fillStyle=col('--acento-suave');
+    flo.forEach(f=>{if(f.t)return;const sx=f.x-dist+50;if(sx<-10||sx>490)return;
+      if(f.g){if(img.toddy)c.drawImage(img.toddy,sx-16,f.y-16,32,32);else{c.fillStyle='#6b4423';c.beginPath();c.arc(sx,f.y,13,0,6.283);c.fill();c.fillStyle='#fff';c.font='700 12px Jost,sans-serif';c.fillText('T',sx-4,f.y+4);}return;}
+      c.fillStyle=col('--acento-suave');
       for(let i=0;i<5;i++){c.beginPath();c.arc(sx+5*Math.cos(i*1.2566),f.y+5*Math.sin(i*1.2566),3.5,0,6.283);c.fill();}
       c.fillStyle=col('--acento');c.beginPath();c.arc(sx,f.y,2.5,0,6.283);c.fill();});
     persona('paula',L-dist+50,SUELO,col('--acento'),'#4a3326',true);
@@ -493,17 +519,19 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
     if(est==='cameo'){const cx=480-Math.min(camT,60)/60*170;persona('cameo',cx,SUELO,'#2b2b2b','#222',false);
       const T=J.cameoTexto||["You're half way there.","Keep the faith!"];if(camT>50)burbuja(cx,SUELO-66,T[0],T[1]);
       if(camT>110&&camT<210){c.fillStyle=col('--acento');c.font='700 16px Jost,sans-serif';c.fillText('+1 ♥',32,y-76-(camT-110)*.3);}}
-    c.fillStyle=col('--tinta');c.font='600 15px Jost,sans-serif';c.fillText('♥'.repeat(Math.max(vidas,0))+'   ✿ '+flores,12,24);
+    if(est==='gano'){c.fillStyle=col('--acento');c.font='700 18px Jost,sans-serif';for(let i=0;i<9;i++)c.fillText('♥',70+Math.sin(i*2.3)*40,SUELO-60-((ghT*.8+i*22)%120));}
+    c.fillStyle=col('--tinta');c.font='600 15px Jost,sans-serif';c.fillText('♥'.repeat(Math.max(vidas,0))+'   ✿ '+(flores*10)+' pts',12,24);
     c.fillStyle='rgba(0,0,0,.12)';c.fillRect(12,34,456,5);c.fillStyle=col('--acento');c.fillRect(12,34,456*Math.min(dist/L,1),5);}
   function loop(t){const k=Math.min((t-ult)/16.7,2.5);ult=t;
+    if(est==='gano'){ghT+=k;dibuja();if(ghT>=140){terminar(true);return;}requestAnimationFrame(loop);return;}
     if(est==='cameo'){camT+=k;vy+=.6*k;y+=vy*k;if(y>=SUELO){y=SUELO;vy=0;}
       if(camT>=110&&!camV){vidas++;camV=1;}if(camT>=230){est='play';inv=90;}dibuja();requestAnimationFrame(loop);return;}
     if(est!=='play'){dibuja();return;}
     dist+=V*k;vy+=.6*k;y+=vy*k;if(y>=SUELO){y=SUELO;vy=0;}if(inv>0)inv-=k;
     obs.forEach(o=>{const sx=o.x-dist+50;if(inv<=0&&Math.abs(sx-50)<o.r+8&&y>SUELO-o.r*1.6){vidas--;inv=60;}});
-    flo.forEach(f=>{if(!f.t&&Math.abs(f.x-dist)<18&&Math.abs(f.y-(y-18))<26){f.t=1;flores++;}});
+    flo.forEach(f=>{if(!f.t&&Math.abs(f.x-dist)<18&&Math.abs(f.y-(y-18))<26){f.t=1;flores+=f.g?3:1;}});
     if(vidas<=0){terminar(false);return;}
-    if(dist>=L){terminar(true);return;}
+    if(dist>=L-60){est='gano';ghT=0;dibuja();requestAnimationFrame(loop);return;}
     if(!cam&&dist>=L/2){cam=1;camT=0;est='cameo';}
     dibuja();requestAnimationFrame(loop);}
   dibuja();
@@ -523,8 +551,17 @@ ranking('juego',document.getElementById('rank-juego'));ranking('quiz',document.g
     const bs=q.o.map((t,j)=>{const b=document.createElement('button');b.className='opc';b.textContent=t;
       b.onclick=()=>{if(box.dataset.r)return;box.dataset.r=1;if(j===q.ok){pt+=10;b.classList.add('ok');}else{b.classList.add('mal');bs[q.ok].classList.add('ok');}
         setTimeout(()=>{delete box.dataset.r;i++;mostrar();},1100);};box.appendChild(b);return b;});}
+  const dq=document.getElementById('dlg-quiz');
+  document.getElementById('abrir-quiz').onclick=()=>{inicio();dq.showModal();};
   inicio();
 })();
+
+/* ---- Ventanas emergentes: cerrar con ✕ o tocando fuera ---- */
+document.querySelectorAll('dialog').forEach(d=>{
+  d.querySelectorAll('.cerrar').forEach(b=>b.onclick=()=>d.close());
+  d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();});
+});
 </script>
 </body>
 </html>
