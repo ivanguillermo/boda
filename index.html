@@ -22,6 +22,8 @@
   --papel:#FFFBF4;          /* tarjetas */
   --tinta:#4a3f35;          /* texto */
   --tinta-suave:#8a7d70;
+  --foil:#F8EAD3;           /* trazo claro de los adornos (en lugar del dorado) */
+  --ruido:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --fuente-titulo:'Cormorant Garamond',Georgia,serif;
   --fuente-texto:'Jost',system-ui,sans-serif;
 }
@@ -40,22 +42,35 @@ p{max-width:44ch;margin:0 auto 14px}
 .btn.sec{background:transparent;color:var(--primario);border:1px solid var(--primario)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
 
-/* ===== Portada: puertas que se abren ===== */
-#portada{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--papel);transition:visibility 0s 1.4s}
-#portada .puerta{position:absolute;top:0;bottom:0;width:50%;background:var(--primario-suave);transition:transform 1.3s cubic-bezier(.7,0,.2,1)}
-#portada .izq{left:0;background:linear-gradient(90deg,var(--primario-suave),color-mix(in srgb,var(--primario-suave) 80%,#fff))}
-#portada .der{right:0;background:linear-gradient(270deg,var(--primario-suave),color-mix(in srgb,var(--primario-suave) 80%,#fff))}
-#portada .rama{position:absolute;top:50%;width:70px;height:180px;translate:0 -50%;opacity:.85}
-#portada .izq .rama{right:18px}#portada .der .rama{left:18px}
-#sello{position:relative;z-index:2;width:112px;height:112px;border-radius:50%;border:0;cursor:pointer;
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acento-suave) 70%,#fff),var(--acento));
-  color:#fff;font:italic 500 2rem var(--fuente-titulo);box-shadow:0 6px 22px rgba(0,0,0,.22);animation:pulso 2.4s ease-in-out infinite}
-#portada .toca{position:absolute;z-index:2;bottom:12%;left:0;right:0;text-align:center;color:#fff;font-size:.95rem;text-shadow:0 1px 6px rgba(0,0,0,.25)}
-#portada .nombre-inv{position:absolute;z-index:2;top:14%;left:0;right:0;text-align:center;color:#fff;font:italic 1.6rem var(--fuente-titulo);padding:0 20px;text-shadow:0 1px 6px rgba(0,0,0,.25)}
-#portada.abierta{visibility:hidden}
-#portada.abierta .izq{transform:translateX(-101%)}
-#portada.abierta .der{transform:translateX(101%)}
-#portada.abierta #sello,#portada.abierta .toca,#portada.abierta .nombre-inv{opacity:0;transition:opacity .4s}
+/* ===== Portada: invitación de dos puertas con sello de lacre ===== */
+#portada{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--fondo) var(--ruido);
+  transition:opacity .9s 1.7s,visibility 0s 2.6s}
+#portada .escena{perspective:1400px}
+.carta{position:relative;width:min(80vw,330px);aspect-ratio:3/4;transform-style:preserve-3d}
+.interior{position:absolute;inset:0;background:var(--papel) var(--ruido);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;border-radius:3px;box-shadow:0 12px 34px rgba(60,70,40,.3);color:var(--tinta-suave)}
+.interior .tit{font:400 2.4rem/1.05 var(--fuente-titulo);color:var(--primario)}
+.interior .tit span{display:block;font-style:italic;font-size:.6em;color:var(--acento)}
+.mitad{position:absolute;top:0;bottom:0;width:50%;background:var(--primario-suave) var(--ruido);backface-visibility:hidden;
+  box-shadow:0 12px 34px rgba(60,70,40,.3);transition:transform 1.5s cubic-bezier(.65,0,.25,1)}
+.mitad.izq{left:0;transform-origin:left center;border-radius:3px 0 0 3px}
+.mitad.der{right:0;transform-origin:right center;border-radius:0 3px 3px 0}
+.arte{position:absolute;inset:0;padding:6% 0}.arte svg{width:100%;height:100%}.mitad.der .arte svg{transform:scaleX(-1)}
+.hendidura{position:absolute;top:2%;bottom:2%;left:calc(50% - 1px);width:2px;z-index:2;background:linear-gradient(transparent,var(--foil),transparent);
+  box-shadow:0 0 12px 2px var(--foil);transition:opacity .5s}
+#sello{position:absolute;z-index:3;left:50%;top:50%;translate:-50% -50%;width:92px;height:92px;border:0;cursor:pointer;
+  border-radius:48% 52% 46% 54%/52% 46% 54% 48%;color:var(--fondo);font:italic 500 1.7rem var(--fuente-titulo);text-shadow:0 1px 1px rgba(0,0,0,.35);
+  background:radial-gradient(circle at 35% 30%,var(--acento-suave),var(--acento) 55%,color-mix(in srgb,var(--acento) 70%,#000));
+  box-shadow:0 5px 14px rgba(0,0,0,.3),inset 0 2px 4px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.25);animation:pulso 2.4s ease-in-out infinite}
+#sello::after{content:"";position:absolute;inset:9px;border-radius:inherit;border:1.5px solid rgba(255,255,255,.35)}
+#portada .toca{position:absolute;bottom:7%;left:0;right:0;text-align:center;color:var(--tinta-suave);font-size:.95rem}
+#portada .nombre-inv{position:absolute;top:7%;left:0;right:0;text-align:center;color:var(--primario);font:italic 1.7rem var(--fuente-titulo);padding:0 20px}
+#portada.abierta{opacity:0;visibility:hidden}
+#portada.abierta .izq{transform:rotateY(-105deg)}
+#portada.abierta .der{transform:rotateY(105deg)}
+#portada.abierta .hendidura{opacity:0}
+#portada.abierta #sello{animation:none;transform:scale(1.3) rotate(10deg);opacity:0;transition:transform .6s,opacity .6s}
+#portada.abierta .toca,#portada.abierta .nombre-inv{opacity:0;transition:opacity .4s}
 @keyframes pulso{50%{transform:scale(1.07)}}
 
 /* ===== Inicio ===== */
@@ -133,7 +148,7 @@ h2.vis::after{transform:scaleX(1)}
 .opc.ok{background:var(--primario);color:#fff}.opc.mal{background:var(--acento);color:#fff}
 .rank ol{text-align:left;max-width:260px;margin:8px auto}
 [hidden]{display:none!important}
-dialog{border:0;border-radius:20px;padding:22px 18px;width:min(92vw,520px);max-height:92vh;overflow:auto;background:var(--fondo);color:var(--tinta);text-align:center}
+dialog{margin:auto;inset:0;border:0;border-radius:20px;padding:22px 18px;width:min(92vw,520px);max-height:92vh;overflow:auto;background:var(--fondo);color:var(--tinta);text-align:center}
 dialog::backdrop{background:rgba(40,35,25,.62)}
 .cerrar{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.4rem;cursor:pointer;color:var(--tinta)}
 #rsvp-img img{max-width:260px;width:100%;margin:12px auto;display:block}
@@ -143,12 +158,16 @@ dialog::backdrop{background:rgba(40,35,25,.62)}
 <body class="bloqueado">
 <canvas id="petalos" aria-hidden="true"></canvas>
 
-<!-- Portada con puertas -->
+<!-- Portada: invitación de dos puertas -->
 <div id="portada">
   <div class="nombre-inv" id="nombre-inv"></div>
-  <div class="puerta izq"><svg class="rama" viewBox="0 0 70 180" fill="none" stroke="#fff" stroke-width="2"><path d="M35 175C35 120 30 60 35 5"/><path d="M35 140c-18-4-24-18-24-28 16 2 24 12 24 28zM35 105c18-4 24-18 24-28-16 2-24 12-24 28zM35 70c-18-4-24-18-24-28 16 2 24 12 24 28z"/></svg></div>
-  <div class="puerta der"><svg class="rama" viewBox="0 0 70 180" fill="none" stroke="#fff" stroke-width="2"><path d="M35 175C35 120 40 60 35 5"/><path d="M35 140c18-4 24-18 24-28-16 2-24 12-24 28zM35 105c-18-4-24-18-24-28 16 2 24 12 24 28zM35 70c18-4 24-18 24-28-16 2-24 12-24 28z"/></svg></div>
-  <button id="sello" aria-label="Abrir invitación">P&amp;R</button>
+  <div class="escena"><div class="carta">
+    <div class="interior"><small>Nos casamos</small><div class="tit" data-b="titulo">Paula <span>y</span> Ruben</div><small data-b="fechaCorta"></small></div>
+    <div class="mitad izq"><div class="arte"></div></div>
+    <div class="mitad der"><div class="arte"></div></div>
+    <div class="hendidura"></div>
+    <button id="sello" aria-label="Abrir invitación">P&amp;R</button>
+  </div></div>
   <div class="toca">Toca el sello para abrir</div>
 </div>
 
@@ -265,7 +284,7 @@ const CONFIG = {
   vestNota: 'Te sugerimos tonos suaves; evita el blanco.',
   frase1: '[Frase 1: cómo empezó su historia]',
   frase2: '[Frase 2: unas líneas de los novios a sus invitados]',
-  frase3: '[Frase 3: con la bendición de Dios y de nuestras familias…]',
+  frase3: 'Que lo que Dios y la UNEXPO una no pueda nada separarlo',
   frase4: 'Las mejores historias se celebran juntas',
   premioJuego: 'Y gánate algo para tu mesa el día de la boda.',
   premioQuiz: 'Los que más puntos saquen se llevan un premio.',
@@ -277,15 +296,14 @@ const CONFIG = {
     {q:'[Pregunta 4]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:0},
     {q:'[Pregunta 5]', o:['[Opción A]','[Opción B]','[Opción C]'], ok:1}
   ],
-  rsvpImg: { si:'img/asiste.png', no:'img/no_asiste.png' }, // imagen al confirmar
-  // Juego: imágenes de las cabezas (PNG cuadrado, mejor con fondo transparente). Respeta mayúsculas y minúsculas.
-  juego: { ruben:'img/ruben.png', paula:'img/paula.png', cameo:'img/bonjovi.png', toddy:'img/toddy.png', recorteCircular:true,
+  rsvpImg: { si:'asiste.png', no:'no_asiste.png' }, // imagen al confirmar
+  
+  juego: { ruben:'ruben.png', paula:'paula.png', cameo:'bonjovi.png', toddy:'toddy.png', recorteCircular:true,
            cameoTexto:["You're half way there.","Keep the faith!"] },
   
   fotos: { principal: 'portada.png', historia: 'historia.png', cierre: 'conlamambera.png', iglesia: 'iglesia.png' },
-  musica: '',        // ej. 'audio/cancion.mp3' (vacío = sin música)
-  rsvpUrl: 'https://script.google.com/macros/s/AKfycbwYmpPTxJuiK00chVl9m_tDQKJh_Klf7FAO88DqrWutVQ_feKMdpIjbRGzqU8L_L6du/exec',       // URL del Apps Script que guarda en Google Sheet
-  vapidPublicKey: '' // clave pública para notificaciones push
+  musica: 'always.mp3',        
+  rsvpUrl: 'https://script.google.com/macros/s/AKfycbwYmpPTxJuiK00chVl9m_tDQKJh_Klf7FAO88DqrWutVQ_feKMdpIjbRGzqU8L_L6du/exec',      
 };
 
 /* ---- Texto y fotos desde CONFIG ---- */
@@ -381,11 +399,22 @@ let sonando=false;
 function musica(on){sonando=on;btnMus.textContent=on?'\ud83d\udd0a':'\ud83d\udd07';btnMus.style.display='block';
   if(CONFIG.musica){if(on){audio.src=audio.src||CONFIG.musica;audio.play().catch(()=>{});}else audio.pause();}else Caja.set(on);}
 
+/* ---- Portada: rama de olivo con flores (SVG generado) ---- */
+(function(){
+  const P=t=>[(1-t)*(1-t)*96+2*(1-t)*t*18+t*t*26,(1-t)*(1-t)*150+2*(1-t)*t*140+t*t*52],R=Math.PI/180;
+  let o='<svg viewBox="0 0 100 200" aria-hidden="true"><g stroke="var(--foil)" fill="var(--foil)" stroke-linecap="round"><path d="M96 150Q18 140 26 52" fill="none" stroke-width="1.2"/>';
+  for(let i=1;i<=10;i++){const t=i/11,[x,y]=P(t),[x2,y2]=P(t+.01),a=Math.atan2(y2-y,x2-x)/R,s=i%2?1:-1,th=a+s*50,len=8+(1-t)*3;
+    o+='<ellipse cx="'+(x+Math.cos(th*R)*len).toFixed(1)+'" cy="'+(y+Math.sin(th*R)*len).toFixed(1)+'" rx="'+len.toFixed(1)+'" ry="2.8" opacity=".9" transform="rotate('+th.toFixed(0)+' '+(x+Math.cos(th*R)*len).toFixed(1)+' '+(y+Math.sin(th*R)*len).toFixed(1)+')"/>';}
+  [[.3,-1],[.62,1]].forEach(([t,s])=>{const [x,y]=P(t),fx=x+s*9,fy=y-7;for(let k=0;k<5;k++)o+='<circle cx="'+(fx+Math.cos(k*1.2566)*4).toFixed(1)+'" cy="'+(fy+Math.sin(k*1.2566)*4).toFixed(1)+'" r="3.2" opacity=".85"/>';o+='<circle cx="'+fx.toFixed(1)+'" cy="'+fy.toFixed(1)+'" r="1.8" fill="var(--acento)"/>';});
+  o+='</g></svg>';
+  document.querySelectorAll('.mitad .arte').forEach(e=>e.innerHTML=o);
+})();
+
 /* ---- Portada ---- */
 document.getElementById('sello').onclick=()=>{
   document.getElementById('portada').classList.add('abierta');
   document.body.classList.remove('bloqueado');
-  petalos(true);musica(true);setTimeout(iniciarReveal,700);
+  petalos(true);musica(true);setTimeout(iniciarReveal,1900);
 };
 btnMus.onclick=()=>musica(!sonando);
 
